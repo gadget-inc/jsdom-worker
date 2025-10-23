@@ -50,6 +50,47 @@ Otherwise, add it via the [setupFiles](https://facebook.github.io/jest/docs/en/c
 }
 ```
 
+## TypeScript & Transform Support ✨
+
+Workers can be loaded from **file paths** and will automatically go through Jest's transform pipeline! This means:
+
+- ✅ TypeScript workers work ok
+- ✅ Modern JavaScript (ES6+, async/await, etc.)
+- ✅ Any code Jest can transform
+
+```javascript
+// Load worker from file path - transforms applied automatically!
+const worker = new Worker('./my-worker.ts');
+const worker = new Worker('./my-worker.js');
+
+// Blob URLs still work as before
+const code = `onmessage = e => postMessage(e.data*2)`;
+const worker = new Worker(URL.createObjectURL(new Blob([code])));
+```
+
+**Setup for TypeScript:**
+
+```json
+{
+  "babel": {
+    "presets": [
+      ["@babel/preset-env", { "targets": { "node": "current" } }],
+      "@babel/preset-typescript"
+    ]
+  },
+  "jest": {
+    "testEnvironment": "jsdom",
+    "transform": {
+      "^.+\\.(js|ts)$": "babel-jest"
+    }
+  },
+  "devDependencies": {
+    "@babel/preset-typescript": "^7.23.0",
+    "babel-jest": "^29.0.1"
+  }
+}
+```
+
 ## License
 
 [MIT License](https://oss.ninja/mit/developit)
